@@ -1,0 +1,113 @@
+T934C 000:490.614   SEGGER J-Link V7.52d Log File
+T934C 000:490.784   DLL Compiled: Aug 17 2021 17:10:23
+T934C 000:490.790   Logging started @ 2026-12-03 02:05
+T934C 000:490.794 - 490.796ms
+T934C 000:490.818 JLINK_SetWarnOutHandler(...)
+T934C 000:490.823 - 0.007ms
+T934C 000:490.828 JLINK_OpenEx(...)
+T934C 000:492.882   Firmware: J-Link ARM-OB STM32 compiled Aug 22 2012 19:52:04
+T934C 000:493.817   Firmware: J-Link ARM-OB STM32 compiled Aug 22 2012 19:52:04
+T934C 000:496.932   Hardware: V7.00
+T934C 000:496.945   S/N: 20090928
+T934C 000:496.950   OEM: SEGGER
+T934C 000:496.956   Feature(s): RDI,FlashDL,FlashBP,JFlash,GDB
+T934C 000:498.495   TELNET listener socket opened on port 19021
+T934C 000:498.625   WEBSRV Starting webserver
+T934C 000:498.822   WEBSRV Webserver running on local port 19080
+T934C 000:543.049 - 52.249ms returns "O.K."
+T934C 000:543.102 JLINK_GetEmuCaps()
+T934C 000:543.107 - 0.006ms returns 0x88EA5833
+T934C 000:543.114 JLINK_TIF_GetAvailable(...)
+T934C 000:543.662 - 0.558ms
+T934C 000:543.683 JLINK_SetErrorOutHandler(...)
+T934C 000:543.687 - 0.006ms
+T934C 000:543.715 JLINK_ExecCommand("ProjectFile = "D:\0work\AT2440\usb_qspi_master\quad_spi_debug\dbgtool_h750_cubemx\MDK-ARM\JLinkSettings.ini"", ...). 
+T934C 000:552.508   Ref file found at: D:\software\MDK542a\ARM\Segger\JLinkDevices.ref
+T934C 000:552.961   XML referenced by ref file: C:\Program Files (x86)\SEGGER\JLink_V752d\JLinkDevices.xml
+T934C 000:554.353   C:\Program Files (x86)\SEGGER\JLink_V752d\JLinkDevices.xml evaluated successfully.
+T934C 000:584.526 - 40.824ms returns 0x00
+T934C 000:584.558 JLINK_ExecCommand("Device = STM32H750ZBTx", ...). 
+T934C 000:587.156   Device "STM32H750ZB" selected.
+T934C 000:587.466 - 2.907ms returns 0x00
+T934C 000:587.479 JLINK_ExecCommand("DisableConnectionTimeout", ...). 
+T934C 000:587.487 - 0.005ms returns 0x01
+T934C 000:587.614 JLINK_GetHardwareVersion()
+T934C 000:587.681 - 0.076ms returns 70000
+T934C 000:587.732 JLINK_GetDLLVersion()
+T934C 000:587.751 - 0.027ms returns 75204
+T934C 000:587.774 JLINK_GetOEMString(...)
+T934C 000:587.798 JLINK_GetFirmwareString(...)
+T934C 000:587.816 - 0.026ms
+T934C 000:587.849 JLINK_GetDLLVersion()
+T934C 000:587.867 - 0.026ms returns 75204
+T934C 000:587.890 JLINK_GetCompileDateTime()
+T934C 000:587.903 - 0.015ms
+T934C 000:587.909 JLINK_GetFirmwareString(...)
+T934C 000:587.912 - 0.005ms
+T934C 000:587.917 JLINK_GetHardwareVersion()
+T934C 000:587.921 - 0.005ms returns 70000
+T934C 000:587.926 JLINK_GetSN()
+T934C 000:587.930 - 0.005ms returns 20090928
+T934C 000:587.935 JLINK_GetOEMString(...)
+T934C 000:587.941 JLINK_TIF_Select(JLINKARM_TIF_SWD)
+T934C 000:589.668 - 1.787ms returns 0x00
+T934C 000:589.753 JLINK_HasError()
+T934C 000:589.806 JLINK_SetSpeed(1000)
+T934C 000:590.467 - 0.695ms
+T934C 000:591.095 JLINK_HasError()
+T934C 000:591.105 JLINK_SetResetType(JLINKARM_RESET_TYPE_NORMAL)
+T934C 000:591.110 - 0.006ms returns JLINKARM_RESET_TYPE_NORMAL
+T934C 000:591.115 JLINK_Reset()
+T934C 000:591.907   ConfigTargetSettings() start
+T934C 000:591.948    J-Link Script File: Executing ConfigTargetSettings()
+T934C 000:591.994   ConfigTargetSettings() end
+T934C 000:702.147   STM32 (connect): Can not attach to CPU. Trying connect under reset.
+T934C 000:864.495   
+  ***** Error: 
+T934C 000:864.569   STM32: Connecting to CPU via connect under reset failed.
+T934C 000:978.495   ConfigTargetSettings() start
+T934C 000:978.540    J-Link Script File: Executing ConfigTargetSettings()
+T934C 000:978.552   ConfigTargetSettings() end
+T934C 001:086.838   STM32 (connect): Can not attach to CPU. Trying connect under reset.
+T934C 001:250.992   
+  ***** Error: 
+T934C 001:251.063   STM32: Connecting to CPU via connect under reset failed.
+T934C 001:302.309 - 711.303ms
+T934C 001:302.673 JLINK_GetId()
+T934C 001:303.636   ConfigTargetSettings() start
+T934C 001:303.697    J-Link Script File: Executing ConfigTargetSettings()
+T934C 001:303.789   ConfigTargetSettings() end
+T934C 001:414.595   STM32 (connect): Can not attach to CPU. Trying connect under reset.
+T934C 001:577.853   
+  ***** Error: 
+T934C 001:578.085   STM32: Connecting to CPU via connect under reset failed.
+T934C 001:692.224   ConfigTargetSettings() start
+T934C 001:692.287    J-Link Script File: Executing ConfigTargetSettings()
+T934C 001:692.335   ConfigTargetSettings() end
+T934C 001:803.014   STM32 (connect): Can not attach to CPU. Trying connect under reset.
+T934C 001:966.120   
+  ***** Error: 
+T934C 001:966.214   STM32: Connecting to CPU via connect under reset failed.
+T934C 002:017.289 - 714.684ms returns 0x00000000
+T934C 002:017.477 JLINK_GetId()
+T934C 002:018.353   ConfigTargetSettings() start
+T934C 002:018.401    J-Link Script File: Executing ConfigTargetSettings()
+T934C 002:018.436   ConfigTargetSettings() end
+T934C 002:130.575   STM32 (connect): Can not attach to CPU. Trying connect under reset.
+T934C 002:294.868   
+  ***** Error: 
+T934C 002:294.952   STM32: Connecting to CPU via connect under reset failed.
+T934C 002:410.457   ConfigTargetSettings() start
+T934C 002:410.481    J-Link Script File: Executing ConfigTargetSettings()
+T934C 002:410.493   ConfigTargetSettings() end
+T934C 002:519.649   STM32 (connect): Can not attach to CPU. Trying connect under reset.
+T934C 002:682.569   
+  ***** Error: 
+T934C 002:682.659   STM32: Connecting to CPU via connect under reset failed.
+T934C 002:733.779 - 716.372ms returns 0x00000000
+T934C 002:754.214 JLINK_GetFirmwareString(...)
+T934C 002:754.291 - 0.090ms
+T934C 007:423.912 JLINK_Close()
+T934C 007:438.378 - 14.491ms
+T934C 007:438.408   
+T934C 007:438.412   Closed
