@@ -61,7 +61,7 @@ extern UART_HandleTypeDef huart2;
 extern TIM_HandleTypeDef htim1;
 
 /* USER CODE BEGIN EV */
-
+extern PCD_HandleTypeDef hpcd_USB_OTG_HS;
 /* USER CODE END EV */
 
 /******************************************************************************/
@@ -205,6 +205,14 @@ void USART2_IRQHandler(void)
 }
 
 /* USER CODE BEGIN 1 */
+
+/**
+  * @brief This function handles USB OTG HS global interrupt.
+  */
+void OTG_HS_IRQHandler(void)
+{
+  HAL_PCD_IRQHandler(&hpcd_USB_OTG_HS);
+}
 
 /**
  * @brief  EXTI line detection callback.

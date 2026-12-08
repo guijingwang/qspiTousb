@@ -1277,10 +1277,12 @@ I../Drivers/STM32H7xx_HAL_Driver/Inc/Legacy -I../Middlewares/Third_Party/FreeRT
 OS/Source/include -I../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2 -I
 ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F -I../Drivers/
 CMSIS/RTOS2/Include -I../Drivers/CMSIS/Device/ST/STM32H7xx/Include -I../Drivers
-/CMSIS/Include -I.\RTE\_dbgtool_h750_cubemx -IC:\Users\20472\AppData\Local\Arm\
-Packs\ARM\CMSIS\6.1.0\CMSIS\Core\Include --predefine="__MICROLIB SETA 1" --pred
-efine="__UVISION_VERSION SETA 542" --predefine="STM32H750xx SETA 1" --predefine
-="_RTE_ SETA 1" --list=startup_stm32h750xx.lst startup_stm32h750xx.s
+/CMSIS/Include -I../Middlewares/ST/STM32_USB_Device_Library/Core/Inc -I../Middl
+ewares/ST/STM32_USB_Device_Library/Class/CDC/Inc -I../USB_DEVICE/App -I../USB_D
+EVICE/Target -I.\RTE\_dbgtool_h750_cubemx -IC:\Users\20472\AppData\Local\Arm\Pa
+cks\ARM\CMSIS\6.1.0\CMSIS\Core\Include --predefine="__MICROLIB SETA 1" --predef
+ine="__UVISION_VERSION SETA 542" --predefine="STM32H750xx SETA 1" --predefine="
+_RTE_ SETA 1" --list=startup_stm32h750xx.lst startup_stm32h750xx.s
 
 
 

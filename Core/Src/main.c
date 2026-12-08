@@ -27,6 +27,8 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 
+#include "usb_device.h"
+
 #define LOG_TAG "main"
 
 #include <stdio.h>
@@ -121,6 +123,15 @@ int main(void)
   log_i("====== ** dbgtool_h750_cubemx ** ======");
   log_i("Build: %s ***  %s ", __DATE__, __TIME__);
 
+  /* PLL3 = 48 MHz for USB HS kernel clock (HSE 24MHz / 24 × 336 / 7 = 48MHz).
+     Bypasses HAL because HAL_RCCEx_PeriphCLKConfig silently misconfigures DIVM3
+     and the USB kernel clock source register is D2CCIP2R (not D2CCIP1R). */
+  MX_PLL3_USB48_Init();
+
+  /* 初始化 USB 高速 CDC 设备 */
+  MX_USB_DEVICE_Init();
+  log_i("USB CDC device initialized");
+
   /* USER CODE END 2 */
 
   /* Init scheduler */
@@ -151,6 +162,7 @@ void SystemClock_Config(void)
 {
   RCC_OscInitTypeDef RCC_OscInitStruct = {0};
   RCC_ClkInitTypeDef RCC_ClkInitStruct = {0};
+  RCC_PeriphCLKInitTypeDef PeriphClkInitStruct = {0};
 
   /** Supply configuration update enable
   */
@@ -199,10 +211,77 @@ void SystemClock_Config(void)
   {
     Error_Handler();
   }
+
+  /** Enable I/O Compensation Cell (required for high-speed I/O like ULPI USB, 480 Mbps).
+      Official STM32H7 CDC_Standalone example does this. */
+  __HAL_RCC_CSI_ENABLE();
+  __HAL_RCC_SYSCFG_CLK_ENABLE();
+  HAL_EnableCompensationCell();
+
   HAL_RCC_MCOConfig(RCC_MCO1, RCC_MCO1SOURCE_HSE, RCC_MCODIV_1);
 }
 
 /* USER CODE BEGIN 4 */
+
+/**
+  * @brief  Configure PLL3 to produce 48 MHz USB HS kernel clock.
+  *
+  *         Formula:  HSE 24 MHz / DIVM3(24) × N3(336) / DIVQ3(7) = 48 MHz
+  *
+  *         Bypasses HAL_RCCEx_PeriphCLKConfig because:
+  *         1. The HAL macro __HAL_RCC_PLL3_CONFIG silently sets DIVM3=8 (field
+  *            collision with other PLLs in the shared PLLCKSELR register).
+  *         2. USB kernel clock source lives in D2CCIP2R bits 20-21 (USBSEL),
+  *            not D2CCIP1R.
+  */
+void MX_PLL3_USB48_Init(void)
+{
+  /* 1. Disable PLL3 if running */
+  CLEAR_BIT(RCC->CR, RCC_CR_PLL3ON);
+  {
+    uint32_t tick = HAL_GetTick();
+    while ((READ_BIT(RCC->CR, RCC_CR_PLL3RDY) != 0U))
+    {
+      if ((HAL_GetTick() - tick) > 50U) { break; }
+    }
+  }
+
+  /* 2. DIVM3 = 24  (PLLCKSELR bits 20-23) */
+  RCC->PLLCKSELR = (RCC->PLLCKSELR & ~(0xFUL << 20)) | (24UL << 20);
+
+  /* 3. PLL3DIVR: N=336, P=2, Q=7, R=2  (hardware stores value - 1) */
+  RCC->PLL3DIVR =
+      ((336UL - 1UL) & 0x1FFUL) |
+      (((2UL - 1UL) << 9UL)  & (0x7FUL << 9UL)) |
+      (((7UL - 1UL) << 16UL) & (0x7FUL << 16UL)) |
+      (((2UL - 1UL) << 24UL) & (0x7FUL << 24UL));
+
+  /* 4. PLL3FRACR = 0 */
+  RCC->PLL3FRACR = 0;
+
+  /* 5. VCOSEL = WIDE (192-836 MHz), RGE = 0 (1-2 MHz input), enable DIVQ3+DIVR3 */
+  {
+    uint32_t val = RCC->PLLCFGR;
+    val &= ~(0x3UL << 9);                        /* clear VCOSEL + RGE */
+    val |=  (0x1UL << 9);                        /* VCOSEL = WIDE */
+    val &= ~(0x3UL << 10);                       /* RGE = 0 */
+    val |=  (0x1UL << 23) | (0x1UL << 24);       /* DIVQ3EN + DIVR3EN */
+    RCC->PLLCFGR = val;
+  }
+
+  /* 6. Enable PLL3 and wait for lock */
+  SET_BIT(RCC->CR, RCC_CR_PLL3ON);
+  {
+    uint32_t tick = HAL_GetTick();
+    while (READ_BIT(RCC->CR, RCC_CR_PLL3RDY) == 0U)
+    {
+      if ((HAL_GetTick() - tick) > 200U) { Error_Handler(); }
+    }
+  }
+
+  /* 7. USB kernel clock = PLL3Q  (D2CCIP2R bits 20-21: 10 = PLL3) */
+  RCC->D2CCIP2R = (RCC->D2CCIP2R & ~(0x3UL << 20)) | (0x2UL << 20);
+}
 
 /* USER CODE END 4 */
 

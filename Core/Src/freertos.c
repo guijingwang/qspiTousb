@@ -79,6 +79,14 @@ const osThreadAttr_t qspiTask_attributes = {
         .priority = (osPriority_t)osPriorityRealtime,
 };
 
+/* Definitions for usbTask */
+osThreadId_t usbTaskHandle;
+const osThreadAttr_t usbTask_attributes = {
+        .name = "usbTask",
+        .stack_size = 512 * 4,
+        .priority = (osPriority_t)osPriorityNormal,
+};
+
 /* Definitions for elog_lock */
 osSemaphoreId_t elog_lockHandle;
 const osSemaphoreAttr_t elog_lock_attributes = {.name = "elog_lock"};
@@ -93,6 +101,7 @@ const osSemaphoreAttr_t qspi_handshake_attributes = {.name = "qspi_handshake"};
 
 extern void elog_entry(void *argument);
 void StartQspiTask(void *argument);
+void StartUsbTask(void *argument);
 
 /* USER CODE END FunctionPrototypes */
 
@@ -135,6 +144,7 @@ void MX_FREERTOS_Init(void) {
   /* USER CODE BEGIN RTOS_THREADS */
 	elogTaskHandle = osThreadNew(elog_entry, NULL, &elogTask_attributes);
 	qspiTaskHandle = osThreadNew(StartQspiTask, NULL, &qspiTask_attributes);
+	usbTaskHandle = osThreadNew(StartUsbTask, NULL, &usbTask_attributes);
   /* USER CODE END RTOS_THREADS */
 
   /* USER CODE BEGIN RTOS_EVENTS */
