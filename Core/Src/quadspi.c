@@ -62,11 +62,11 @@ void MX_QUADSPI_Init(void)
   /* USER CODE END QUADSPI_Init 1 */
   hqspi.Instance = QUADSPI;
 //   hqspi.Init.ClockPrescaler = 119; /* 120 /(119+1) = 1 MHz */
-  hqspi.Init.ClockPrescaler = 23; /* 120 /(23+1) = 5 MHz */
+  hqspi.Init.ClockPrescaler = ((120 / (20) ) -1); /* 120 /(23+1) = 5 MHz */
 //   hqspi.Init.ClockPrescaler = 11; /* 120 /(11+1) = 10 MHz */
 //   hqspi.Init.ClockPrescaler = 5; /* 120 /(5+1) = 20 MHz */
-  hqspi.Init.FifoThreshold = 32;
-  hqspi.Init.SampleShifting = QSPI_SAMPLE_SHIFTING_NONE;
+  hqspi.Init.FifoThreshold = 4;
+  hqspi.Init.SampleShifting = QSPI_SAMPLE_SHIFTING_HALFCYCLE;
   hqspi.Init.FlashSize = 31;
   hqspi.Init.ChipSelectHighTime = QSPI_CS_HIGH_TIME_1_CYCLE;
   hqspi.Init.ClockMode = QSPI_CLOCK_MODE_0;
@@ -118,8 +118,8 @@ void HAL_QSPI_MspInit(QSPI_HandleTypeDef* qspiHandle)
     /**QUADSPI GPIO Configuration
     PF6     ------> QUADSPI_BK1_IO3
     PF7     ------> QUADSPI_BK1_IO2
-    PF8     ------> QUADSPI_BK1_IO0
     PF9     ------> QUADSPI_BK1_IO1
+    PF8     ------> QUADSPI_BK1_IO0
     PB2     ------> QUADSPI_CLK
     PB6     ------> QUADSPI_BK1_NCS
     */

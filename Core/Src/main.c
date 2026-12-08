@@ -105,16 +105,21 @@ int main(void)
 
   printf("\r\n\r\n");
   elog_init();
-  elog_set_fmt(ELOG_LVL_ASSERT, ELOG_FMT_LVL | ELOG_FMT_TAG | ELOG_FMT_TIME);
-  elog_set_fmt(ELOG_LVL_ERROR, ELOG_FMT_LVL | ELOG_FMT_TAG | ELOG_FMT_TIME);
-  elog_set_fmt(ELOG_LVL_WARN, ELOG_FMT_LVL | ELOG_FMT_TAG | ELOG_FMT_TIME);
-  elog_set_fmt(ELOG_LVL_INFO, ELOG_FMT_LVL | ELOG_FMT_TAG | ELOG_FMT_TIME);
-  elog_set_fmt(ELOG_LVL_DEBUG, ELOG_FMT_LVL | ELOG_FMT_TAG | ELOG_FMT_TIME);
-  elog_set_fmt(ELOG_LVL_VERBOSE, ELOG_FMT_LVL | ELOG_FMT_TAG | ELOG_FMT_TIME);
+  /* 只保留级别前缀，输出形如 "I/ xxx" */
+  elog_set_fmt(ELOG_LVL_ASSERT, ELOG_FMT_LVL);
+  elog_set_fmt(ELOG_LVL_ERROR, ELOG_FMT_LVL);
+  elog_set_fmt(ELOG_LVL_WARN, ELOG_FMT_LVL);
+  elog_set_fmt(ELOG_LVL_INFO, ELOG_FMT_LVL);
+  elog_set_fmt(ELOG_LVL_DEBUG, ELOG_FMT_LVL);
+  elog_set_fmt(ELOG_LVL_VERBOSE, ELOG_FMT_LVL);
+#ifdef ELOG_COLOR_ENABLE
+  /* 关闭 ANSI 颜色，避免串口工具里出现乱码转义字符 */
+  elog_set_text_color_enabled(false);
+#endif
   elog_start();
 
   log_i("====== ** dbgtool_h750_cubemx ** ======");
-  log_i("Build: %s %s ", __DATE__, __TIME__);
+  log_i("Build: %s ***  %s ", __DATE__, __TIME__);
 
   /* USER CODE END 2 */
 

@@ -59,12 +59,16 @@ void Error_Handler(void);
 /* Private defines -----------------------------------------------------------*/
 #define LED2_Pin GPIO_PIN_2
 #define LED2_GPIO_Port GPIOE
+
 #define LED3_Pin GPIO_PIN_3
 #define LED3_GPIO_Port GPIOE
+
 #define LED4_Pin GPIO_PIN_4
 #define LED4_GPIO_Port GPIOE
+
 #define LED5_Pin GPIO_PIN_5
 #define LED5_GPIO_Port GPIOE
+
 #define QSPI_HANDSHAKE_Pin GPIO_PIN_4
 #define QSPI_HANDSHAKE_GPIO_Port GPIOB
 #define QSPI_HANDSHAKE_EXTI_IRQn EXTI4_IRQn
