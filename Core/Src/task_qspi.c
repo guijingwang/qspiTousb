@@ -19,12 +19,14 @@
 #include "elog.h"
 
 /* Private defines -----------------------------------------------------------*/
-#define QSPI_DATA_SIZE (1024*2)
+#define QSPI_DATA_SIZE (1024*50)
 #define QSPI_TIMEOUT   2000
 #define QSPI_FLAG_RFNE (1UL << 3)
 
 /* Private variables ---------------------------------------------------------*/
 extern osSemaphoreId_t qspi_handshakeHandle;
+extern osSemaphoreId_t qspi_rx_readyHandle;
+extern osSemaphoreId_t qspi_buf_freeHandle;
 extern QSPI_HandleTypeDef hqspi;
 
 uint32_t qspi_rx_buffer[QSPI_DATA_SIZE / 4];
@@ -46,26 +48,32 @@ void StartQspiTask(void *argument)
 
 	for (;;) {
 		osSemaphoreAcquire(qspi_handshakeHandle, osWaitForever);
-		log_i("QSPI handshake detected, starting transfer");
+		log_i("******QSPI handshake detected, starting transfer ********\r\n");
 
 		/* Wait for the slave FIFO to be filled. */
-		osDelay(3);
+		osDelay(1);
 
 		if (qspi_transfer() == HAL_OK) {
-			log_i("QSPI transfer completed successfully");
-			
+			// log_i("QSPI transfer completed successfully");
+
 			if (qspi_verify_ramp((const uint8_t *)qspi_rx_buffer, QSPI_DATA_SIZE) == 0) {
-				log_i("QSPI data check passed");
+				// log_i("QSPI data check passed");
 				qspi_transfer_pass_count++;
 			} else {
-				log_i("QSPI data check failed");
+				// log_i("QSPI data check failed");
 				qspi_transfer_fail_count++;
 			}
 			log_i("QSPI transfer pass count: %d, fail count: %d", qspi_transfer_pass_count, qspi_transfer_fail_count);
 
-			qspi_hexdump((const uint8_t *)qspi_rx_buffer, QSPI_DATA_SIZE);
+			/* 通知 usbTask：50KB 已就绪，可以开始发 */
+			osSemaphoreRelease(qspi_rx_readyHandle);
+
+			/* 阻塞直到 usbTask 把整块 buffer 通过 USB 发完，避免被下一次传输覆盖 */
+			osSemaphoreAcquire(qspi_buf_freeHandle, osWaitForever);
 		} else {
 			log_e("QSPI transfer failed");
+			/* 失败也要让出 buffer，防止 usbTask 永远等不到 ready */
+			osSemaphoreRelease(qspi_buf_freeHandle);
 		}
 	}
 	/* USER CODE END StartQspiTask */
@@ -97,7 +105,7 @@ static HAL_StatusTypeDef qspi_transfer(void)
 	cmd.DdrHoldHalfCycle = QSPI_DDR_HHC_ANALOG_DELAY;
 	cmd.SIOOMode = QSPI_SIOO_INST_EVERY_CMD;
 
-	log_d("QSPI data-only read: %d bytes, 4 lines, 2 dummy cycles", QSPI_DATA_SIZE);
+	// log_d("QSPI data-only read: %d bytes, 4 lines, 2 dummy cycles", QSPI_DATA_SIZE);
 
 	status = HAL_QSPI_Command(&hqspi, &cmd, QSPI_TIMEOUT);
 	if (status != HAL_OK) {
@@ -105,7 +113,7 @@ static HAL_StatusTypeDef qspi_transfer(void)
 		HAL_QSPI_Abort(&hqspi);
 		return status;
 	}
-	log_d("QSPI Command sent successfully");
+	// log_d("QSPI Command sent successfully");
 
 	status = qspi_receive_words(qspi_rx_buffer, QSPI_DATA_SIZE);
 	if (status != HAL_OK) {
@@ -113,7 +121,7 @@ static HAL_StatusTypeDef qspi_transfer(void)
 		/* 超时后 QUADSPI 的 BUSY 位可能仍为 1，必须 Abort 才能继续下一次传输 */
 		HAL_QSPI_Abort(&hqspi);
 	} else {
-		log_d("QSPI data read completed");
+		// log_d("QSPI data read completed");
 	}
 
 	return status;

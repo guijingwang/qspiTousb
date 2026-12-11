@@ -9,6 +9,7 @@
 #include "usbd_cdc_if.h"
 #include "usbd_conf.h"
 #include "usb_device.h"
+#include "cmsis_os2.h"
 
 /* Private define ------------------------------------------------------------*/
 #define APP_RX_DATA_SIZE   256U
@@ -17,6 +18,9 @@
 /* Private variables ---------------------------------------------------------*/
 static uint8_t UserRxBufferHS[APP_RX_DATA_SIZE];
 static uint8_t UserTxBufferHS[APP_TX_DATA_SIZE];
+
+/* Externed for USB ISR -> usbTask handshake */
+extern osSemaphoreId_t usb_tx_doneHandle;
 
 static int8_t CDC_Init_HS(void);
 static int8_t CDC_DeInit_HS(void);
@@ -76,6 +80,10 @@ static int8_t CDC_TransmitCplt_HS(uint8_t *pbuf, uint32_t *Len, uint8_t epnum)
   UNUSED(pbuf);
   UNUSED(Len);
   UNUSED(epnum);
+  /* 通知 usbTask：当前这一片已发完，可发下一片 */
+  if (usb_tx_doneHandle != NULL) {
+    osSemaphoreRelease(usb_tx_doneHandle);
+  }
   return USBD_OK;
 }
 

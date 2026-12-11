@@ -220,8 +220,10 @@ void OTG_HS_IRQHandler(void)
  * line.
  * @retval None
  */
+#include "elog.h"
 void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
 {
+  log_i("\r\n\r\n*********  USB EXTI callback*********");
 	if (GPIO_Pin == QSPI_HANDSHAKE_Pin) {
 		HAL_GPIO_TogglePin(LED5_GPIO_Port, LED5_Pin);
 		osSemaphoreRelease(qspi_handshakeHandle);

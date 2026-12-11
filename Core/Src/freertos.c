@@ -99,6 +99,18 @@ const osSemaphoreAttr_t elog_async_attributes = {.name = "elog_async"};
 osSemaphoreId_t qspi_handshakeHandle;
 const osSemaphoreAttr_t qspi_handshake_attributes = {.name = "qspi_handshake"};
 
+/* Definitions for qspi_rx_ready  (qspiTask -> usbTask: 50KB 已就绪) */
+osSemaphoreId_t qspi_rx_readyHandle;
+const osSemaphoreAttr_t qspi_rx_ready_attributes = {.name = "qspi_rx_ready"};
+
+/* Definitions for usb_tx_done    (USB ISR   -> usbTask: 上一片发完，可发下一片) */
+osSemaphoreId_t usb_tx_doneHandle;
+const osSemaphoreAttr_t usb_tx_done_attributes = {.name = "usb_tx_done"};
+
+/* Definitions for qspi_buf_free  (usbTask   -> qspiTask: 50KB 已全部发出，可覆盖) */
+osSemaphoreId_t qspi_buf_freeHandle;
+const osSemaphoreAttr_t qspi_buf_free_attributes = {.name = "qspi_buf_free"};
+
 extern void elog_entry(void *argument);
 void StartQspiTask(void *argument);
 void StartUsbTask(void *argument);
@@ -127,6 +139,9 @@ void MX_FREERTOS_Init(void) {
 	elog_lockHandle = osSemaphoreNew(1, 1, &elog_lock_attributes);
 	elog_asyncHandle = osSemaphoreNew(1, 0, &elog_async_attributes);
 	qspi_handshakeHandle = osSemaphoreNew(1, 0, &qspi_handshake_attributes);
+	qspi_rx_readyHandle = osSemaphoreNew(1, 0, &qspi_rx_ready_attributes);
+	usb_tx_doneHandle = osSemaphoreNew(1, 0, &usb_tx_done_attributes);
+	qspi_buf_freeHandle = osSemaphoreNew(1, 1, &qspi_buf_free_attributes);  /* 初始 1：buffer 一开始是空的可写 */
   /* USER CODE END RTOS_SEMAPHORES */
 
   /* USER CODE BEGIN RTOS_TIMERS */
@@ -143,8 +158,11 @@ void MX_FREERTOS_Init(void) {
 
   /* USER CODE BEGIN RTOS_THREADS */
 	elogTaskHandle = osThreadNew(elog_entry, NULL, &elogTask_attributes);
-	qspiTaskHandle = osThreadNew(StartQspiTask, NULL, &qspiTask_attributes);
-	usbTaskHandle = osThreadNew(StartUsbTask, NULL, &usbTask_attributes);
+
+  qspiTaskHandle = osThreadNew(StartQspiTask, NULL, &qspiTask_attributes);
+
+  usbTaskHandle = osThreadNew(StartUsbTask, NULL, &usbTask_attributes);
+
   /* USER CODE END RTOS_THREADS */
 
   /* USER CODE BEGIN RTOS_EVENTS */
