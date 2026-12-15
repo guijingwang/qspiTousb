@@ -51,7 +51,7 @@ void StartQspiTask(void *argument)
 		log_i("******QSPI handshake detected, starting transfer ********\r\n");
 
 		/* Wait for the slave FIFO to be filled. */
-		osDelay(1);
+//		osDelay(1);
 
 		if (qspi_transfer() == HAL_OK) {
 			// log_i("QSPI transfer completed successfully");

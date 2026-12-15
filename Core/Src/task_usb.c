@@ -20,8 +20,8 @@
 /* 必须与 task_qspi.c 里的 QSPI_DATA_SIZE 保持一致 */
 #define QSPI_DATA_SIZE (1024U * 50U)
 
-/* HS bulk 端点最大包 512 字节，CDC_Transmit_HS 的 Len 是 uint16_t */
-#define USB_CDC_MTU        512U
+/* 每次提交 4KB，减少任务级同步次数；HAL/PCD 会自动拆成 512B HS bulk 包 */
+#define USB_CDC_MTU        4096U
 
 /* Private variables ---------------------------------------------------------*/
 extern osSemaphoreId_t qspi_rx_readyHandle;
@@ -33,15 +33,30 @@ extern uint32_t qspi_rx_buffer[];
 /* Private function prototypes -----------------------------------------------*/
 static HAL_StatusTypeDef usb_transmit_all(const uint8_t *src, uint32_t len);
 
+/* DWT cycle counter：微秒级耗时测量（仅调试用） */
+static void dwt_init(void)
+{
+  CoreDebug->DEMCR |= CoreDebug_DEMCR_TRCENA_Msk;
+  DWT->CYCCNT = 0U;
+  DWT->CTRL |= DWT_CTRL_CYCCNTENA_Msk;
+}
+
+static uint32_t dwt_elapsed_us(uint32_t start)
+{
+  return (DWT->CYCCNT - start) / (SystemCoreClock / 1000000U);
+}
+
 /* Exported functions --------------------------------------------------------*/
 void StartUsbTask(void *argument)
 {
   /* USER CODE BEGIN StartUsbTask */
   log_i("USB task started");
+  dwt_init();
 
   for (;;)
   {
     uint8_t ret;
+    uint32_t t0, tx_us;
 
     /* 等待 qspiTask 完成一次 50KB 采样 */
     osSemaphoreAcquire(qspi_rx_readyHandle, osWaitForever);
@@ -52,14 +67,31 @@ void StartUsbTask(void *argument)
       goto release_buf;
     }
 
+    if (CDC_IsPortOpen_HS() == 0U)
+    {
+      log_w("USB CDC port not open (DTR=0), skipping this QSPI snapshot");
+      goto release_buf;
+    }
+
+    t0 = DWT->CYCCNT;
     ret = usb_transmit_all((const uint8_t *)qspi_rx_buffer, QSPI_DATA_SIZE);
+    tx_us = dwt_elapsed_us(t0);
+
     if (ret != HAL_OK)
     {
-      log_e("USB CDC forward failed at offset %lu", (unsigned long)ret);
+      log_e("[USB] tx FAILED after %lu.%03lu ms, offset %lu",
+            (unsigned long)(tx_us / 1000U), (unsigned long)(tx_us % 1000U),
+            (unsigned long)ret);
     }
     else
     {
-      log_i("USB CDC forwarded %u bytes OK", QSPI_DATA_SIZE);
+      uint32_t kbps = (tx_us > 0U)
+          ? (uint32_t)(((uint64_t)QSPI_DATA_SIZE * 1000000ULL) / ((uint64_t)tx_us * 1024ULL))
+          : 0U;
+      log_i("[USB] tx %u bytes in %lu.%03lu ms (%lu KB/s)",
+            QSPI_DATA_SIZE,
+            (unsigned long)(tx_us / 1000U), (unsigned long)(tx_us % 1000U),
+            (unsigned long)kbps);
     }
 
 release_buf:

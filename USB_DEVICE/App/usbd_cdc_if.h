@@ -17,6 +17,7 @@ extern "C" {
 extern USBD_CDC_ItfTypeDef USBD_Interface_fops_HS;
 
 uint8_t CDC_Transmit_HS(uint8_t *Buf, uint16_t Len);
+uint8_t CDC_IsPortOpen_HS(void);
 
 #ifdef __cplusplus
 }
